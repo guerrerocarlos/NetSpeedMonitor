@@ -3,6 +3,13 @@ name: Auto Version and Release
 on:
   push:
     branches: [ main, master ]
+    paths-ignore:
+      - 'Casks/**'
+      - 'tap_migrations.json'
+      - 'HOMEBREW.md'
+      - 'README.md'
+      - 'setup_homebrew.sh'
+      - '.github/workflows/build_and_release.yaml'
 
 jobs:
   version-and-release:
@@ -175,74 +182,3 @@ jobs:
           build/Release/NetSpeedMonitor.zip
           build/Release/NetSpeedMonitor.sha256
           release_notes.md
-
-    - name: Update Homebrew Cask
-      if: steps.check_tag.outputs.exists == 'false'
-      env:
-        GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN || secrets.GITHUB_TOKEN }}
-      run: |
-        VERSION="${{ steps.version.outputs.version }}"
-        VERSION_NUMBER="${VERSION#v}"
-        SHA256=$(cat build/Release/NetSpeedMonitor.sha256 | awk '{print $1}')
-        
-        echo "Updating Homebrew tap with version ${VERSION}"
-        
-        # Configure git
-        git config --global user.name "github-actions[bot]"
-        git config --global user.email "github-actions[bot]@users.noreply.github.com"
-        
-        # Clone using gh CLI (handles authentication automatically)
-        gh repo clone guerrerocarlos/homebrew-tap tap-repo
-        cd tap-repo
-        
-        # Detect the default branch
-        DEFAULT_BRANCH=$(git branch --show-current)
-        echo "Working on branch: ${DEFAULT_BRANCH}"
-        
-        # Create Casks directory if it doesn't exist
-        mkdir -p Casks
-        
-        # Update the cask file
-        cat > Casks/netspeedmonitor.rb <<EOF
-        cask "netspeedmonitor" do
-          version "${VERSION_NUMBER}"
-          sha256 "${SHA256}"
-
-          url "https://github.com/guerrerocarlos/NetSpeedMonitor/releases/download/${VERSION}/NetSpeedMonitor.zip"
-          name "NetSpeed Monitor"
-          desc "macOS menu bar application that displays real-time network upload/download speeds"
-          homepage "https://github.com/guerrerocarlos/NetSpeedMonitor"
-
-          livecheck do
-            url :url
-            strategy :github_latest
-          end
-
-          auto_updates false
-          depends_on macos: ">= :sonoma"
-
-          app "NetSpeedMonitor.app"
-
-          zap trash: [
-            "~/Library/Preferences/com.r3js.netspeedmonitor.plist",
-            "~/Library/Saved Application State/com.r3js.netspeedmonitor.savedState",
-          ]
-        end
-        EOF
-        
-        # Show the updated file
-        echo "Updated cask file:"
-        cat Casks/netspeedmonitor.rb
-        
-        # Commit and push the changes
-        git add Casks/netspeedmonitor.rb
-        if git diff --cached --quiet; then
-          echo "No changes to commit"
-        else
-          git commit -m "chore: update NetSpeedMonitor to ${VERSION}"
-          # Use gh to push (handles authentication)
-          gh repo set-default guerrerocarlos/homebrew-tap
-          gh auth setup-git
-          git push origin "${DEFAULT_BRANCH}"
-          echo "✅ Successfully updated Homebrew tap"
-        fi

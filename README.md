@@ -12,8 +12,7 @@ Use at your own risk.
 
 ### Via Homebrew (Recommended)
 ```bash
-brew tap guerrerocarlos/tap
-brew install --cask netspeedmonitor
+brew install --cask guerrerocarlos/tap/netspeedmonitor
 ```
 
 ### Manual Installation
@@ -47,7 +46,7 @@ Since the last community contribution, the app has undergone significant enhance
 - 🎨 **Improved Menu Layout**: Better spacing and formatting for readability
 
 ### Development & Distribution
-- 📦 **Homebrew Support**: Easy installation via `brew install --cask netspeedmonitor`
+- 📦 **Homebrew Support**: Easy installation via `brew install --cask guerrerocarlos/tap/netspeedmonitor`
 - 🤖 **Automated Releases**: GitHub Actions workflow for continuous deployment
 - 🏗️ **Build Script**: Comprehensive `build_app.sh` for creating .app bundles
 - 🔧 **Swift Package Manager**: Full SwiftPM support for CLI-first development
