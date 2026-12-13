@@ -179,6 +179,7 @@
         }
 
         .install-code {
+            overflow-wrap: anywhere;
             background: var(--surface);
             border: 1px solid var(--surface-light);
             border-radius: 12px;
@@ -435,7 +436,7 @@
             </div>
 
             <div class="install-code" id="brewCommand" onclick="copyToClipboard()">
-                brew install --cask netspeedmonitor
+                brew install --cask guerrerocarlos/tap/netspeedmonitor
             </div>
         </div>
     </section>
@@ -519,11 +520,8 @@
                     <ol>
                         <li>Install via Homebrew:</li>
                     </ol>
-                    <code>brew tap guerrerocarlos/tap<br>brew install --cask netspeedmonitor</code>
-                    <ol>
-                        <li>Remove quarantine attribute:</li>
-                    </ol>
-                    <code>sudo xattr -rd com.apple.quarantine /Applications/NetSpeedMonitor.app</code>
+                    <code>brew install --cask guerrerocarlos/tap/netspeedmonitor</code>
+                    <p>Review the <a href="https://github.com/guerrerocarlos/homebrew-tap/blob/main/Casks/netspeedmonitor.rb">shared cask</a> when Homebrew asks for trust. Open NetSpeedMonitor from Applications.</p>
                 </div>
                 
                 <div class="install-method">
